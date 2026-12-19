@@ -1,14 +1,14 @@
 {
   "name": "Void",
   "short_name": "Void",
-  "description": "Gym logger sem enrolação",
+  "description": "A no nonsense gym logger",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#E7DFD0",
   "theme_color": "#E7DFD0",
-  "lang": "pt-BR",
+  "lang": "en",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

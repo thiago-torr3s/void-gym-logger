@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -478,6 +478,7 @@ html,body{overscroll-behavior-x:none}
 .dp{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) calc(var(--fo,0px)*0),rgba(0,0,0,0.104) calc(var(--fo,0px)*0.2),rgba(0,0,0,0.352) calc(var(--fo,0px)*0.4),rgba(0,0,0,0.648) calc(var(--fo,0px)*0.6),rgba(0,0,0,0.896) calc(var(--fo,0px)*0.8),rgba(0,0,0,1) calc(var(--fo,0px)*1),rgba(0,0,0,1) calc(100% - var(--fb,80px)*1),rgba(0,0,0,0.896) calc(100% - var(--fb,80px)*0.8),rgba(0,0,0,0.648) calc(100% - var(--fb,80px)*0.6),rgba(0,0,0,0.352) calc(100% - var(--fb,80px)*0.4),rgba(0,0,0,0.104) calc(100% - var(--fb,80px)*0.2),rgba(0,0,0,0) calc(100% - var(--fb,80px)*0));mask-image:linear-gradient(to bottom,rgba(0,0,0,0) calc(var(--fo,0px)*0),rgba(0,0,0,0.104) calc(var(--fo,0px)*0.2),rgba(0,0,0,0.352) calc(var(--fo,0px)*0.4),rgba(0,0,0,0.648) calc(var(--fo,0px)*0.6),rgba(0,0,0,0.896) calc(var(--fo,0px)*0.8),rgba(0,0,0,1) calc(var(--fo,0px)*1),rgba(0,0,0,1) calc(100% - var(--fb,80px)*1),rgba(0,0,0,0.896) calc(100% - var(--fb,80px)*0.8),rgba(0,0,0,0.648) calc(100% - var(--fb,80px)*0.6),rgba(0,0,0,0.352) calc(100% - var(--fb,80px)*0.4),rgba(0,0,0,0.104) calc(100% - var(--fb,80px)*0.2),rgba(0,0,0,0) calc(100% - var(--fb,80px)*0))}
 .i.logo{fill:currentColor;stroke:none;width:27px;height:24px}
 .logo-btn{color:var(--ink)}
+.bkb button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 </style>
 </head>
 <body>
@@ -496,10 +497,11 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const clone=o=>JSON.parse(JSON.stringify(o));
 const pad=n=>String(n).padStart(2,'0');
 const mmss=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+pad(m)+':'+pad(x):m+':'+pad(x)};
-const fmt=n=>String(+(+n).toFixed(2)).replace('.',',');
+let LANG=(()=>{try{return localStorage.getItem('treino_lang')==='pt'?'pt':'en'}catch(e){return 'en'}})();
+const fmt=n=>String(+(+n).toFixed(2)).replace('.',LANG==='pt'?',':'.');
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:NaN};
 const norm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const dfmt=ts=>new Date(ts).toLocaleDateString('pt-BR',{day:'numeric',month:'short'});
+const dfmt=ts=>new Date(ts).toLocaleDateString(LANG==='pt'?'pt-BR':'en-US',{day:'numeric',month:'short'});
 const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const I=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const IC={
@@ -1089,18 +1091,586 @@ Bicicleta ergométrica~Quadríceps,Glúteos,Panturrilha
 Elíptico~Quadríceps,Glúteos
 Ski erg~Costas,Ombros,Abdômen
 Escada (stair master)~Glúteos,Quadríceps,Panturrilha`;
-const LIBX=[],LIBM=new Map();
-(()=>{let g='',e='';
-  LIBTXT.split('\n').forEach(l=>{l=l.trim();if(!l)return;
-    if(l[0]==='#'){g=l.slice(1);return}
-    if(l[0]==='@'){e=l.slice(1);return}
-    const k=l.indexOf('~'),n=(k<0?l:l.slice(0,k)).trim(),sec=k<0?[]:l.slice(k+1).split(',').map(z=>z.trim()).filter(Boolean);
-    const key=norm(n);if(LIBM.has(key))return;
-    const it={n,g,e,s:sec,h:norm(n+' '+g+' '+e)};LIBX.push(it);LIBM.set(key,it);
+const LIBTXT_EN=`#Chest
+@Barbell
+Barbell bench press~Triceps,Shoulders
+Incline barbell bench press~Shoulders,Triceps
+Decline barbell bench press~Triceps,Shoulders
+Close-grip bench press~Triceps,Chest
+Medium-grip bench press~Triceps,Shoulders
+Paused bench press~Triceps,Shoulders
+Reverse-grip bench press~Shoulders,Triceps
+Barbell pullover~Back,Triceps
+@Dumbbells
+Dumbbell bench press~Triceps,Shoulders
+Incline dumbbell press~Shoulders,Triceps
+Decline dumbbell press~Triceps,Shoulders
+Neutral-grip dumbbell press~Triceps,Shoulders
+Flat dumbbell fly~Shoulders
+Incline dumbbell fly~Shoulders
+Decline dumbbell fly~Shoulders
+Dumbbell pullover~Back,Triceps
+Dumbbell floor press~Triceps,Shoulders
+@Machine
+Machine chest press~Triceps,Shoulders
+Incline machine press~Shoulders,Triceps
+Decline machine press~Triceps
+Converging chest press~Triceps,Shoulders
+Pec deck~Shoulders
+Machine fly~Shoulders
+Seated chest press~Triceps,Shoulders
+Assisted dip machine~Triceps,Shoulders
+@Smith machine
+Smith machine bench press~Triceps,Shoulders
+Smith machine incline press~Shoulders,Triceps
+Smith machine decline press~Triceps
+@Cable
+High cable crossover~Shoulders
+Low cable crossover~Shoulders
+Mid cable crossover~Shoulders
+Cable fly on bench~Shoulders
+Cable chest press~Triceps,Shoulders
+@Bodyweight
+Push-up~Triceps,Shoulders,Abs
+Feet-elevated push-up~Shoulders,Triceps
+Diamond push-up~Triceps,Shoulders
+Wide push-up~Shoulders
+Clap push-up~Triceps,Shoulders
+Archer push-up~Triceps,Shoulders
+Decline push-up~Shoulders,Triceps
+Incline push-up (hands elevated)~Triceps,Shoulders
+Ring push-up~Shoulders,Triceps,Abs
+Chest dip (parallel bars)~Triceps,Shoulders
+Weighted dip~Triceps,Shoulders
+@Band
+Band fly~Shoulders
+Band chest press~Triceps,Shoulders
+#Back
+@Barbell
+Deadlift~Glutes,Hamstrings,Lower back,Traps
+Sumo deadlift~Glutes,Quads,Adductors,Lower back
+Deficit deadlift~Quads,Glutes,Lower back
+Trap bar deadlift~Quads,Glutes,Traps
+Barbell bent-over row~Biceps,Traps,Lower back
+Underhand barbell row~Biceps,Traps
+Pendlay row~Traps,Biceps,Lower back
+T-bar row~Traps,Biceps
+Chest-supported T-bar row~Traps,Biceps
+Rack pull~Traps,Lower back,Glutes
+@Dumbbells
+One-arm dumbbell row~Biceps,Traps
+Bent-over dumbbell row~Biceps,Traps
+Chest-supported incline dumbbell row~Traps,Biceps
+Meadows row~Biceps,Traps
+Standing dumbbell pullover~Chest,Triceps
+@Machine
+Wide-grip lat pulldown~Biceps,Traps
+Close-grip lat pulldown (V-bar)~Biceps
+Neutral-grip lat pulldown~Biceps
+Underhand lat pulldown~Biceps
+Behind-the-neck lat pulldown~Shoulders,Biceps
+Machine pulldown~Biceps
+Seated cable row~Biceps,Traps
+Neutral-grip seated cable row~Biceps,Traps
+Machine high row~Shoulders,Traps
+Chest-supported machine row~Biceps,Traps
+One-arm machine row~Biceps,Traps
+Converging machine row~Biceps,Traps
+Machine pullover~Chest,Triceps
+Machine back extension~Glutes,Hamstrings
+Assisted pull-up machine~Biceps,Traps
+@Cable
+Straight-arm pulldown~Triceps,Chest
+Cable pullover~Chest,Triceps
+One-arm cable row~Biceps,Traps
+High cable row~Shoulders,Biceps
+One-arm lat pulldown~Biceps
+Rope seated row~Shoulders,Biceps
+@Bodyweight
+Pull-up~Biceps,Traps,Forearms
+Chin-up~Biceps
+Neutral-grip pull-up~Biceps
+Weighted pull-up~Biceps,Traps
+Wide-grip pull-up~Traps,Shoulders
+Inverted row (bar)~Biceps,Traps
+Inverted row (rings)~Biceps,Traps
+Australian pull-up~Biceps,Traps
+Superman~Glutes,Lower back
+45° back extension~Glutes,Hamstrings
+Roman chair back extension~Glutes,Hamstrings
+Weighted back extension~Glutes,Hamstrings
+@Smith machine
+Smith machine bent-over row~Biceps,Traps
+@Band
+Band row~Biceps,Traps
+Band pulldown~Biceps
+#Shoulders
+@Barbell
+Standing barbell overhead press~Triceps,Traps
+Seated barbell overhead press~Triceps
+Push press~Triceps,Quads
+Behind-the-neck press~Triceps,Traps
+Barbell upright row~Traps,Biceps
+Barbell front raise~Chest
+Z-press~Triceps,Abs
+@Dumbbells
+Seated dumbbell shoulder press~Triceps
+Standing dumbbell shoulder press~Triceps,Abs
+Arnold press~Triceps
+Dumbbell lateral raise~Traps
+Incline lateral raise~Traps
+Side-lying lateral raise~Traps
+Dumbbell front raise~Chest
+Alternating front raise~Chest
+Dumbbell reverse fly~Back,Traps
+Incline bench reverse fly~Back,Traps
+Dumbbell upright row~Traps,Biceps
+One-arm dumbbell press~Triceps,Abs
+@Machine
+Machine shoulder press~Triceps
+Converging shoulder press~Triceps
+Machine lateral raise~Traps
+Machine reverse fly~Back,Traps
+Reverse pec deck~Back,Traps
+@Cable
+Cable lateral raise~Traps
+One-arm cable lateral raise~Traps
+Cable front raise~Chest
+Face pull~Back,Traps
+Cable reverse fly~Back,Traps
+Cable upright row~Traps,Biceps
+@Smith machine
+Smith machine shoulder press~Triceps
+@Kettlebell
+Kettlebell press~Triceps,Abs
+Kettlebell bottoms-up press~Triceps,Forearms,Abs
+@Bodyweight
+Pike push-up~Triceps
+Handstand push-up~Triceps,Traps
+Wall handstand hold~Triceps,Abs
+@Band
+Band lateral raise~Traps
+Band face pull~Back,Traps
+Band external rotation~Back
+#Traps
+@Barbell
+Barbell shrug~Forearms
+Behind-the-back shrug~Forearms
+Rack shrug~Forearms
+@Dumbbells
+Dumbbell shrug~Forearms
+Incline bench shrug~Back
+@Machine
+Machine shrug~Forearms
+@Smith machine
+Smith machine shrug~Forearms
+@Cable
+Cable shrug~Forearms
+#Biceps
+@Barbell
+Barbell curl~Forearms
+EZ-bar curl~Forearms
+21s curl~Forearms
+Barbell preacher curl~Forearms
+Close-grip barbell curl~Forearms
+Reverse barbell curl~Forearms
+Zottman curl~Forearms
+@Dumbbells
+Alternating dumbbell curl~Forearms
+Dumbbell curl~Forearms
+Hammer curl~Forearms
+Cross-body hammer curl~Forearms
+Incline dumbbell curl~Forearms
+Concentration curl~Forearms
+Spider curl~Forearms
+Dumbbell preacher curl~Forearms
+Dumbbell Zottman curl~Forearms
+Bayesian dumbbell curl~Forearms
+Reverse dumbbell curl~Forearms
+@Machine
+Machine preacher curl~Forearms
+Machine curl~Forearms
+@Cable
+Cable curl (straight bar)~Forearms
+Rope hammer curl~Forearms
+One-arm cable curl~Forearms
+Bayesian cable curl~Forearms
+High cable curl (double biceps)~Forearms
+Lying cable curl~Forearms
+@Bodyweight
+TRX curl~Forearms
+Close-grip chin-up~Back
+@Band
+Band curl~Forearms
+#Triceps
+@Barbell
+Barbell skull crusher~Shoulders
+EZ-bar skull crusher~Shoulders
+Barbell overhead triceps extension~Shoulders
+Close-grip bench press (triceps focus)~Chest,Shoulders
+Lying triceps extension~Shoulders
+@Dumbbells
+Dumbbell overhead triceps extension~Shoulders
+Dumbbell skull crusher~Shoulders
+Triceps kickback~Shoulders
+One-arm overhead triceps extension~Shoulders
+@Machine
+Machine triceps extension~Shoulders
+Machine dip~Chest,Shoulders
+Seated machine triceps extension~Shoulders
+@Cable
+Rope triceps pushdown~Forearms
+Straight-bar triceps pushdown~Forearms
+V-bar triceps pushdown~Forearms
+One-arm triceps pushdown~Forearms
+Reverse-grip triceps pushdown~Forearms
+Cable overhead triceps extension (rope)~Shoulders
+Cable skull crusher~Shoulders
+Cable triceps kickback~Shoulders
+@Bodyweight
+Bench dip~Chest,Shoulders
+Triceps dip (parallel bars)~Chest,Shoulders
+TRX triceps extension~Shoulders
+Diamond push-up (triceps)~Chest,Shoulders
+Low-bar triceps extension~Shoulders
+@Band
+Band triceps extension~Shoulders
+#Forearms
+@Barbell
+Barbell wrist curl~
+Reverse barbell wrist curl~
+Reverse curl (brachioradialis)~Biceps
+@Dumbbells
+Dumbbell wrist curl~
+Reverse dumbbell wrist curl~
+Hammer curl (forearm)~Biceps
+Dumbbell radial/ulnar deviation~
+Dumbbell pronation and supination~
+@Cable
+Cable wrist curl~
+@Bodyweight
+Dead hang~Back,Shoulders
+Towel pull-up hold~Back,Biceps
+@Other
+Farmer's walk~Traps,Abs
+Wrist roller~
+Hand gripper squeeze~
+Plate pinch~
+@Kettlebell
+Suitcase carry~Abs,Traps
+#Quads
+@Barbell
+Barbell back squat~Glutes,Hamstrings,Lower back,Adductors
+Front squat~Glutes,Abs,Lower back
+High-bar squat~Glutes,Lower back
+Low-bar squat~Glutes,Hamstrings,Lower back
+Paused squat~Glutes,Lower back
+Zercher squat~Glutes,Abs,Lower back
+Box squat~Glutes,Hamstrings
+Heel-elevated squat~Glutes
+Barbell lunge~Glutes,Hamstrings
+Barbell walking lunge~Glutes,Hamstrings
+Barbell step-up~Glutes
+@Dumbbells
+Dumbbell squat~Glutes,Lower back
+Goblet squat~Glutes,Abs
+Dumbbell Bulgarian split squat~Glutes,Adductors
+Dumbbell lunge~Glutes,Hamstrings
+Dumbbell walking lunge~Glutes,Hamstrings
+Lateral lunge~Adductors,Glutes
+Dumbbell step-up~Glutes
+Dumbbell sumo squat~Adductors,Glutes
+@Machine
+45° leg press~Glutes,Hamstrings,Adductors
+Horizontal leg press~Glutes,Hamstrings
+Vertical leg press~Glutes
+Single-leg press~Glutes
+Hack squat~Glutes
+Reverse hack squat~Glutes
+Pendulum squat~Glutes
+Leg extension~
+Single-leg extension~
+Machine sissy squat~
+Belt squat~Glutes,Adductors
+V-squat~Glutes
+@Smith machine
+Smith machine squat~Glutes
+Smith machine Bulgarian split squat~Glutes
+Smith machine lunge~Glutes
+Smith machine front squat~Glutes
+Smith machine sissy squat~
+@Kettlebell
+Kettlebell goblet squat~Glutes,Abs
+Kettlebell squat~Glutes
+@Bodyweight
+Bodyweight squat~Glutes,Hamstrings
+Bulgarian split squat~Glutes,Adductors
+Pistol squat~Glutes,Abs
+Jump squat~Glutes,Calves
+Bodyweight lunge~Glutes
+Bodyweight walking lunge~Glutes
+Bench step-up~Glutes
+Sissy squat~
+Isometric wall squat~Glutes
+Wall sit~Glutes
+Box jump~Glutes,Calves
+Jumping lunge~Glutes,Calves
+@Band
+Band squat~Glutes
+#Hamstrings
+@Barbell
+Romanian deadlift~Glutes,Lower back
+Stiff-leg deadlift~Glutes,Lower back
+Good morning~Glutes,Lower back
+Straight-leg deadlift~Glutes,Lower back
+@Dumbbells
+Dumbbell stiff-leg deadlift~Glutes,Lower back
+Single-leg Romanian deadlift~Glutes
+Dumbbell leg curl~
+Dumbbell Romanian deadlift~Glutes,Lower back
+@Machine
+Lying leg curl~Calves
+Seated leg curl~
+Standing leg curl~Calves
+Single-leg curl~
+Glute-ham raise (GHR)~Glutes,Lower back
+Weighted lying leg curl~Calves
+@Cable
+Cable leg curl~Calves
+Cable pull-through~Glutes
+@Smith machine
+Smith machine stiff-leg deadlift~Glutes,Lower back
+@Kettlebell
+Kettlebell stiff-leg deadlift~Glutes
+@Bodyweight
+Nordic hamstring curl~Glutes
+Stability ball leg curl~Glutes
+Glute bridge leg curl~Glutes
+Assisted Nordic curl~Glutes
+Slider leg curl~Glutes
+@Band
+Band leg curl~
+#Glutes
+@Barbell
+Barbell hip thrust~Hamstrings
+Single-leg barbell hip thrust~Hamstrings
+Barbell glute bridge~Hamstrings
+Barbell sumo squat~Adductors,Quads
+Barbell reverse lunge~Quads
+@Dumbbells
+Dumbbell hip thrust~Hamstrings
+Dumbbell sumo squat (glutes)~Adductors,Quads
+Dumbbell reverse lunge~Quads
+Dumbbell Cossack squat~Adductors,Quads
+@Machine
+Machine hip thrust~Hamstrings
+Machine glute kickback~Hamstrings
+Machine hip abduction~
+Quadruped machine glute press~Hamstrings
+Machine hip extension~Hamstrings
+Leg press (glute focus)~Quads,Hamstrings
+@Cable
+Cable kickback~Hamstrings
+Cable donkey kickback~Hamstrings
+Cable hip abduction~
+Cable pull-through (glutes)~Hamstrings
+@Smith machine
+Smith machine hip thrust~Hamstrings
+Smith machine reverse lunge~Quads
+@Kettlebell
+Kettlebell swing~Hamstrings,Lower back,Shoulders
+American kettlebell swing~Hamstrings,Shoulders
+@Bodyweight
+Glute bridge~Hamstrings
+Bodyweight hip thrust~Hamstrings
+Single-leg hip thrust~Hamstrings
+Back-on-bench hip thrust~Hamstrings
+Quadruped kickback~Hamstrings
+Donkey kick~Hamstrings
+Fire hydrant~
+Side-lying hip abduction~
+Clamshell~
+Reverse lunge~Quads
+@Band
+Banded hip abduction~
+Banded lateral walk~
+Banded hip thrust~Hamstrings
+Banded kickback~Hamstrings
+#Adductors / Abductors
+@Machine
+Hip adduction machine~
+Hip abduction machine~Glutes
+@Cable
+Cable hip adduction~
+Cable hip abduction (abductors)~Glutes
+@Dumbbells
+Sumo squat (adductors)~Glutes,Quads
+Cossack squat~Quads,Glutes
+@Bodyweight
+Side-lying hip adduction~
+Side-lying hip abduction (abductors)~Glutes
+Side lunge~Glutes,Quads
+Copenhagen plank~Abs
+Bodyweight sumo squat~Glutes,Quads
+@Band
+Banded hip adduction~
+Banded lateral walk (abductors)~Glutes
+#Calves
+@Machine
+Standing calf raise machine~
+Seated calf raise~
+Leg press calf raise~
+Hack squat calf raise~
+Donkey calf raise~
+Single-leg calf raise machine~
+@Barbell
+Standing barbell calf raise~
+@Dumbbells
+Single-leg dumbbell calf raise~
+Seated dumbbell calf raise~
+@Smith machine
+Smith machine standing calf raise~
+@Bodyweight
+Standing calf raise on a step~
+Single-leg calf raise on a step~
+Jumping calf raise~Quads
+Floor calf raise~
+Tibialis raise~
+#Abs
+@Bodyweight
+Crunch~
+Floor crunch~
+Reverse crunch~
+V-up~Quads
+Bicycle crunch~
+Oblique crunch~
+Plank~Shoulders,Glutes
+Side plank~Glutes
+Plank shoulder tap~Shoulders
+Plank with arm raise~Shoulders,Glutes
+Lying leg raise~Quads
+Hanging leg raise~Forearms,Quads
+Hanging knee raise~Forearms
+Captain's chair leg raise~Quads
+Toes-to-bar~Forearms,Back
+Mountain climber~Shoulders,Quads
+Dead bug~
+Bird dog~Lower back,Glutes
+Hollow body hold~
+Rowing crunch~Quads
+Seated Russian twist~Lower back
+Russian twist~Lower back
+Ab wheel rollout~Shoulders,Lower back
+Decline crunch~
+Decline bench sit-up~
+Hanging windshield wiper~Forearms
+Dragon flag~Shoulders,Lower back
+L-sit~Triceps,Shoulders
+Hollow rock~
+Body saw plank~Shoulders
+@Cable
+Kneeling cable crunch~
+Oblique cable crunch~
+Pallof press~Shoulders
+Cable woodchopper~Shoulders,Lower back
+Cable trunk rotation~
+Cable side bend~
+@Machine
+Ab crunch machine~
+Oblique machine crunch~
+Trunk rotation machine~Lower back
+Machine leg raise~Quads
+Lower ab machine~
+@Dumbbells
+Weighted crunch~
+Dumbbell side bend~
+Weighted Russian twist~
+Weighted knee raise~
+@Kettlebell
+Turkish get-up~Shoulders,Glutes
+Kettlebell sit-up~
+@Other
+Stability ball crunch~
+Swiss ball crunch~
+Stability ball plank~Shoulders
+#Lower back
+@Machine
+Seated back extension~Glutes
+Lying machine back extension~Glutes
+@Bodyweight
+Hyperextension~Glutes,Hamstrings
+Weighted hyperextension~Glutes,Hamstrings
+Superman (lower back)~Glutes
+Bird dog (lower back)~Glutes,Abs
+Reverse plank~Glutes,Hamstrings
+Bridge (spinal extension)~Glutes
+@Barbell
+Good morning (lower back)~Hamstrings,Glutes
+Deadlift (lower back)~Glutes,Hamstrings
+#Full body
+@Barbell
+Power clean~Traps,Quads,Glutes,Shoulders
+Hang clean~Traps,Quads,Shoulders
+Clean and jerk~Shoulders,Quads,Traps
+Snatch~Shoulders,Traps,Quads
+Barbell thruster~Shoulders,Quads,Glutes
+Barbell complex~Back,Shoulders,Quads
+@Dumbbells
+Dumbbell thruster~Shoulders,Quads,Glutes
+Man maker~Chest,Back,Shoulders
+Dumbbell clean~Traps,Quads,Glutes
+Dumbbell snatch~Shoulders,Glutes,Traps
+Dumbbell farmer's walk~Forearms,Traps,Abs
+@Kettlebell
+Kettlebell swing (full body)~Glutes,Hamstrings,Shoulders
+Kettlebell clean~Glutes,Traps,Shoulders
+Kettlebell snatch~Glutes,Shoulders,Traps
+Turkish get-up (full body)~Shoulders,Glutes,Abs
+@Bodyweight
+Burpee~Chest,Quads,Shoulders
+Pull-up burpee~Back,Chest,Shoulders
+Bar muscle-up~Back,Triceps,Chest
+Ring muscle-up~Back,Triceps,Chest
+Bear crawl~Shoulders,Abs,Quads
+Jumping jacks~Calves
+Mountain climber (full body)~Abs,Shoulders
+Sprawl~Chest,Quads
+Battle ropes~Shoulders,Abs
+@Other
+Sled push~Quads,Glutes,Calves
+Sled pull~Hamstrings,Glutes,Back
+Medicine ball slam~Abs,Shoulders
+Medicine ball throw~Chest,Shoulders
+Tire flip~Hamstrings,Glutes,Back
+Rope climb~Back,Biceps,Forearms
+Kettlebell farmer carry~Forearms,Traps,Abs
+Yoke walk~Traps,Quads,Abs
+Atlas stone lift~Back,Hamstrings,Biceps
+Rowing machine~Back,Quads,Biceps
+Treadmill run~Quads,Calves,Hamstrings
+Stationary bike~Quads,Glutes,Calves
+Elliptical~Quads,Glutes
+Ski erg~Back,Shoulders,Abs
+Stair climber~Glutes,Quads,Calves`;
+const LIBR=txt=>{const out=[];let g='',e='';txt.split('\n').forEach(l=>{l=l.trim();if(!l)return;
+  if(l[0]==='#'){g=l.slice(1);return}
+  if(l[0]==='@'){e=l.slice(1);return}
+  const k=l.indexOf('~');out.push({n:(k<0?l:l.slice(0,k)).trim(),g,e,s:k<0?[]:l.slice(k+1).split(',').map(z=>z.trim()).filter(Boolean)});
+});return out};
+const LIBX=[],LIBM=new Map(),LGROUPS=[];
+(()=>{const P=LIBR(LIBTXT),E=LIBR(LIBTXT_EN),seen=new Set();
+  P.forEach((p,i)=>{const key=norm(p.n);if(seen.has(key))return;seen.add(key);
+    const en=E[i]||p,it={i:LIBX.length,pt:p,en,n:'',g:'',e:'',s:[],h:norm([p.n,p.g,p.e,en.n,en.g,en.e,en.s.join(' ')].join(' '))};
+    LIBX.push(it);LIBM.set(key,it);LIBM.set(norm(en.n),it);
   });
 })();
-const LGROUPS=[...new Set(LIBX.map(z=>z.g))];
+function libLang(){
+  LIBX.forEach(it=>{const v=LANG==='pt'?it.pt:it.en;it.n=v.n;it.g=v.g;it.e=v.e;it.s=v.s});
+  LGROUPS.length=0;[...new Set(LIBX.map(z=>z.g))].forEach(g=>LGROUPS.push(g));
+}
+libLang();
 const musOf=name=>LIBM.get(norm(name||''));
+const canon=n=>{const k=norm(n),m=LIBM.get(k);return m?'#'+m.i:k};
 const musHTML=name=>{const m=musOf(name);return m?`<span class="mus"><b>${esc(m.g)}</b>${m.s.length?' · '+esc(m.s.join(', ')):''}<i>${esc(m.e)}</i></span>`:''};
 
 /* ---------- estado e armazenamento ---------- */
@@ -1233,8 +1803,8 @@ const curT=()=>S.treinos.find(t=>t.id===S.sel.t)||S.treinos[0]||null;
 const curD=()=>{const t=curT();return t?(t.days.find(d=>d.id===S.sel.d)||t.days[0]||null):null};
 function fixSel(){const t=curT();S.sel.t=t?t.id:null;const d=curD();S.sel.d=d?d.id:null}
 function lastPerf(name){
-  const k=norm(name);if(!k)return null;
-  for(const s of S.sessions){const e=s.exs.find(x=>norm(x.name)===k);if(e)return{ts:s.ts,sets:e.sets}}
+  const k=canon(name);if(!norm(name))return null;
+  for(const s of S.sessions){const e=s.exs.find(x=>canon(x.name)===k);if(e)return{ts:s.ts,sets:e.sets}}
   return null;
 }
 /* Rampa de aquecimento (% da carga de trabalho × reps) conforme o nº de séries.
@@ -1427,7 +1997,7 @@ function statsHTML(){
     const vol=s.exs.reduce((a,e)=>a+e.sets.reduce((b,t)=>b+(t.w?0:t.load*t.reps),0),0);
     return `<details class="ses"><summary><span class="sm"><b>${esc(s.dName)}</b><span class="sub">${esc(s.tName)}</span><span class="sub">${dfmt(s.ts)}, duração ${mmss(s.dur||0)}, volume ${fmt(vol)} kg${s.bw?`, peso ${fmt(s.bw)} kg`:''}</span></span>${IC.chev}</summary>${s.exs.map(e=>`<p class="ln"><b>${esc(e.name)}</b> <span>${e.sets.map(t=>(t.w?'<em class="wm">W '+fmt(t.load)+'×'+t.reps+'</em>':fmt(t.load)+'×'+t.reps)).join(', ')}</span></p>`).join('')}<button class="ghost danger" data-a="delS" data-id="${s.id}">Excluir sessão</button></details>`;
   }).join('');
-  return `<div class="screen"><div class="shead"><button class="icon ghost" data-a="home" aria-label="Voltar">${IC.back}</button><h2>Estatísticas</h2></div><div class="figs"><div><b>${n}</b><span>treinos</span></div><div><b>${m30}</b><span>nos últimos 30 dias</span></div><div><b>${mmss(tot)}</b><span>tempo total</span></div></div>${bwHTML()}<section class="bk"><h3>Aviso de descanso</h3><p class="sub">Notificação quando o descanso termina com o app fechado.</p><div class="bkb"><button data-a="pushCfg">${PU.on()&&"Notification" in window&&Notification.permission==="granted"?"Ligado · ajustar":"Configurar"}</button></div></section><section class="bk"><h3>Backup</h3><p class="sub">Salve uma cópia dos seus treinos e do histórico, ou restaure de uma cópia.</p><div class="bkb"><button data-a="bkOut">Exportar</button><button data-a="bkIn">Importar</button></div></section><h3>Histórico</h3>${n?list:`<p class="sub">Os treinos finalizados aparecem aqui.</p>`}<p class="sub foot-note">${S.mode==='cloud'?'Seus dados ficam salvos na sua conta.':'Seus dados ficam salvos só neste aparelho.'}</p></div>`;
+  return `<div class="screen"><div class="shead"><button class="icon ghost" data-a="home" aria-label="Voltar">${IC.back}</button><h2>Estatísticas</h2></div><div class="figs"><div><b>${n}</b><span>treinos</span></div><div><b>${m30}</b><span>nos últimos 30 dias</span></div><div><b>${mmss(tot)}</b><span>tempo total</span></div></div>${bwHTML()}<section class="bk"><h3>Idioma</h3><p class="sub">Escolha o idioma do app.</p><div class="bkb"><button data-a="lang" data-l="en" aria-pressed="${LANG==='en'}">English</button><button data-a="lang" data-l="pt" aria-pressed="${LANG==='pt'}">Português</button></div></section><section class="bk"><h3>Aviso de descanso</h3><p class="sub">Notificação quando o descanso termina com o app fechado.</p><div class="bkb"><button data-a="pushCfg">${PU.on()&&"Notification" in window&&Notification.permission==="granted"?"Ligado · ajustar":"Configurar"}</button></div></section><section class="bk"><h3>Backup</h3><p class="sub">Salve uma cópia dos seus treinos e do histórico, ou restaure de uma cópia.</p><div class="bkb"><button data-a="bkOut">Exportar</button><button data-a="bkIn">Importar</button></div></section><h3>Histórico</h3>${n?list:`<p class="sub">Os treinos finalizados aparecem aqui.</p>`}<p class="sub foot-note">${S.mode==='cloud'?'Seus dados ficam salvos na sua conta.':'Seus dados ficam salvos só neste aparelho.'}</p></div>`;
 }
 function render(){
   if(view==='active'&&!S.active)view='home';
@@ -1611,8 +2181,8 @@ function toggleSet(ei,si){
 /* ---------- histórico por exercício ---------- */
 function exHist(name){
   if($('.modal'))return;
-  const k=norm(name),L=[];
-  S.sessions.forEach(se=>{const e=se.exs.find(z=>norm(z.name)===k);if(e&&e.sets.length)L.push({ts:se.ts,sets:e.sets})});
+  const k=canon(name),L=[];
+  S.sessions.forEach(se=>{const e=se.exs.find(z=>canon(z.name)===k);if(e&&e.sets.length)L.push({ts:se.ts,sets:e.sets})});
   let best=null,topL=null;
   L.forEach(h=>h.sets.forEach(t=>{if(t.w)return;if(!best||t.load*t.reps>best.load*best.reps)best=t;if(!topL||t.load>topL.load||(t.load===topL.load&&t.reps>topL.reps))topL=t}));
   const body=L.length?`<div class="figs two"><div><b>${fmt(topL.load)} kg</b><span>maior carga (${topL.reps} reps)</span></div><div><b>${fmt(best.load)}×${best.reps}</b><span>melhor série (carga × reps)</span></div></div><div class="lib-list hl">${L.map(h=>`<div class="hr2"><b>${dfmt(h.ts)}</b><span>${h.sets.filter(t=>!t.w).map(t=>fmt(t.load)+'×'+t.reps).join(' · ')}</span>${h.sets.some(t=>t.w)?`<span class="wm">Aquec.: ${h.sets.filter(t=>t.w).map(t=>fmt(t.load)+'×'+t.reps).join(' · ')}</span>`:''}</div>`).join('')}</div>`:`<p class="sub">Ainda sem registros deste exercício. Ele aparece aqui depois do primeiro treino finalizado.</p>`;
@@ -1782,7 +2352,7 @@ function validEdit(){
 }
 function commitEdit(){
   const D=ED.day,cur=S.treinos.find(z=>z.id===ED.tid);normSS(D);
-  D.name=(D.name||'').trim()||'Dia '+(ED.isNewD?(cur&&!ED.isNewT?cur.days.length:0)+1:1);
+  D.name=(D.name||'').trim()||(LANG==='en'?'Day ':'Dia ')+(ED.isNewD?(cur&&!ED.isNewT?cur.days.length:0)+1:1);
   D.exs.forEach(x=>{
     x.name=x.name.trim();
     let a=Math.round(num(x.rmin)),b=Math.round(num(x.rmax));
@@ -1848,7 +2418,7 @@ const A_={
     dv.scrollTo({left:i*dv.clientWidth,behavior:'smooth'});
   },
   async newT(){
-    const n=await askText('Nome do treino','Treino '+(S.treinos.length+1));
+    const n=await askText('Nome do treino',(LANG==='en'?'Routine ':'Treino ')+(S.treinos.length+1));
     if(!n||!n.trim())return;
     const t={id:uid(),name:n.trim(),created:Date.now(),days:[]};
     putTreino(t);S.sel={t:t.id,d:null};fixSel();mirror();view='home';render();
@@ -1871,7 +2441,7 @@ const A_={
   },
   async addEx(){const n=await pickEx('');if(n===null)return;const x=newEx();x.name=n;ED.day.exs.push(x);render();const c=$(`.xc[data-id="${x.id}"]`);if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},
   hist(el){exHist(el.dataset.n)},
-  async libEx(el){const x=exOf(el);if(!x)return;const n=await pickEx(x.name);if(n===null||!ED)return;x.name=n;render()},
+  async libEx(el){const x=exOf(el);if(!x)return;const n=await pickEx((LIBM.get(norm(x.name))||{}).n||x.name);if(n===null||!ED)return;x.name=n;render()},
   rmEx(el){const x=exOf(el);ED.day.exs=ED.day.exs.filter(z=>z!==x);render()},
   ssTog(el){
     const x=exOf(el),E=ED.day.exs,i=E.indexOf(x),n=E[i+1],p=E[i-1];
@@ -1925,6 +2495,7 @@ const A_={
   finish:finishWorkout,
   async discard(){if(await ask('Descartar treino?','Nada deste treino será salvo.','Descartar')){clearActive();view='home';render()}},
   pushCfg(){return pushCfg()},
+  lang(el){setLang(el.dataset.l)},
   bkOut(){return bkOut()},
   bkIn(){return bkIn()},
   async delS(el){if(await ask('Excluir sessão?','Esta sessão será removida do histórico.','Excluir')){delSession(el.dataset.id);render()}}
@@ -2091,8 +2662,198 @@ try{
   if(hot&&hot.snapshot)hot.snapshot(()=>({v:view,ed:view==='edit'?ED:null,cur:CUR}));
   if(hot&&hot.ready)hot.ready(d=>boot(d||null));else boot(null);
 }catch(e){boot(null)}
+
+const UI_EN={
+'Nenhum treino ainda':'No routines yet',
+'Crie um treino, que reúne os seus dias (como Push, Pull e Perna), e depois adicione os dias.':'Create a routine, which holds your training days (like Push, Pull and Legs), then add the days.',
+'Criar treino':'Create routine','Novo treino':'New routine','Nome do treino':'Routine name','Treinos':'Routines',
+'Treino em andamento':'Workout in progress','Treino em andamento:':'Workout in progress:','Continuar':'Continue',
+'Este treino ainda não tem dias. Toque em + para adicionar o primeiro dia.':'This routine has no days yet. Tap + to add the first day.',
+'Iniciar':'Start','Editar':'Edit','Estatísticas':'Stats','Voltar':'Back','Fechar':'Close','Cancelar':'Cancel','Salvar':'Save','Excluir':'Delete','OK':'OK',
+'Nenhum exercício neste dia. Toque em Editar para adicionar.':'No exercises on this day. Tap Edit to add some.',
+'Ativar modo noturno':'Switch to dark mode','Ativar modo claro':'Switch to light mode',
+'Dias do treino':'Routine days','Adicionar dia':'Add day','Adicionar exercício':'Add exercise',
+'Dia':'Day','Exercício':'Exercise','Sem nome':'Untitled','Outros':'Other',
+'Séries por grupo muscular':'Sets per muscle group',
+'Nome do dia':'Day name','Ex.: Pull A':'e.g. Pull A','Nome do exercício':'Exercise name','Reps':'Reps','Repetições':'Reps',
+'Repetições mínimas':'Minimum reps','Repetições máximas':'Maximum reps',
+'Aquecimento':'Warm-up','Aquecimento · % da carga de trabalho':'Warm-up · % of working weight',
+'As porcentagens se ajustam ao número de séries até você editá-las.':'Percentages adjust to the number of sets until you edit them.',
+'Descanso entre W':'Rest between W','Descanso entre as séries de aquecimento':'Rest between warm-up sets',
+'Sem descanso':'No rest','Descanso':'Rest','Série':'Set','Série extra':'Extra set','Etiqueta':'Label',
+'Escolher cor':'Choose color','Escolher da biblioteca':'Pick from library','Remover exercício':'Remove exercise',
+'Arrastar para reordenar. Use as setas para cima e para baixo.':'Drag to reorder. Use the up and down arrow keys.',
+'Excluir este dia':'Delete this day','Excluir este dia?':'Delete this day?',
+'O dia e seus exercícios serão excluídos. Seu histórico continua salvo.':'The day and its exercises will be deleted. Your history is kept.',
+'Descartar alterações?':'Discard changes?','As alterações deste dia não serão salvas.':'Changes to this day will not be saved.',
+'Descartar':'Discard','Continuar editando':'Keep editing','Dia excluído.':'Day deleted.',
+'Dê um nome a todos os exercícios.':'Give every exercise a name.',
+'Nome, músculo ou equipamento':'Name, muscle or equipment','Buscar exercício':'Search exercises','Escolher exercício':'Choose exercise',
+'Filtrar por grupo muscular':'Filter by muscle group','Todos':'All','Exercício personalizado':'Custom exercise','Nenhum exercício encontrado.':'No exercises found.',
+'Descanso entre os dois (superset)':'Rest between the two (superset)',
+'Descanso entre os dois exercícios do superset':'Rest between the two superset exercises',
+'Desfazer superset com o próximo exercício':'Unlink superset with the next exercise',
+'Fazer superset com o próximo exercício':'Superset with the next exercise','Superset':'Superset',
+'Tempo total de treino':'Total workout time',
+'Aviso sonoro e vibração ao fim do descanso: ligado':'Sound and vibration alert when rest ends: on',
+'Aviso sonoro e vibração ao fim do descanso: desligado':'Sound and vibration alert when rest ends: off',
+'Aviso ao fim do descanso: ligado.':'Rest-end alert: on.','Aviso ao fim do descanso: desligado.':'Rest-end alert: off.',
+'Finalizar':'Finish','Finalizar treino?':'Finish workout?','Nenhuma série concluída':'No sets completed',
+'Descartar este treino?':'Discard this workout?','Descartar treino?':'Discard workout?','Nada deste treino será salvo.':'Nothing from this workout will be saved.',
+'Descartar e iniciar':'Discard and start','Há um treino em andamento. Iniciar outro descarta o atual.':'A workout is already in progress. Starting another one discards it.',
+'Adicione exercícios ao dia antes de iniciar.':'Add exercises to the day before starting.',
+'Treino salvo.':'Workout saved.','Treino salvo. Registre seu peso corporal para as estatísticas.':'Workout saved. Log your body weight for your stats.',
+'ANTERIOR':'PREVIOUS','Digitar':'Type','Carga (kg)':'Weight (kg)','Passo da carga':'Weight step',
+'Pular descanso':'Skip rest','Descanso terminou':'Rest is over','Exercício anterior':'Previous exercise','Próximo exercício':'Next exercise',
+'Histórico':'History','Histórico A':'History A','Histórico B':'History B','Pular':'Skip',
+'Seu peso hoje':'Your weight today','Peso (kg), opcional':'Weight (kg), optional','Seu peso hoje em quilos':'Your weight today in kilograms',
+'Peso registrado.':'Weight saved.','Peso inválido, não registrado.':'Invalid weight, not saved.',
+'ex.: 78,4':'e.g. 78.4','máx':'max','mín':'min',
+'treinos':'workouts','nos últimos 30 dias':'in the last 30 days','tempo total':'total time',
+'Peso corporal':'Body weight','Informe seu peso ao finalizar um treino para acompanhar a evolução aqui.':'Log your weight when you finish a workout to track the trend here.',
+'Os treinos finalizados aparecem aqui.':'Finished workouts appear here.','Excluir sessão':'Delete session','Excluir sessão?':'Delete session?',
+'Esta sessão será removida do histórico.':'This session will be removed from your history.',
+'Seus dados ficam salvos na sua conta.':'Your data is saved to your account.','Seus dados ficam salvos só neste aparelho.':'Your data is saved only on this device.',
+'Treino excluído.':'Routine deleted.','Excluir treino?':'Delete routine?',
+'maior carga':'top weight','Aquec.:':'Warm-up:','Ainda sem registros':'No records yet',
+'Ainda sem registros deste exercício. Ele aparece aqui depois do primeiro treino finalizado.':'No records for this exercise yet. It will show up here after your first finished workout.',
+'Sem conexão com sua conta. Usando os dados deste aparelho.':'Can’t reach your account. Using the data on this device.',
+'Não foi possível sincronizar agora.':'Couldn’t sync right now.',
+'Backup':'Backup','Salve uma cópia dos seus treinos e do histórico, ou restaure de uma cópia.':'Save a copy of your routines and history, or restore from a copy.',
+'Exportar':'Export','Importar':'Import','Exportar backup':'Export backup','Importar backup':'Import backup',
+'Baixar arquivo':'Download file','Salvar arquivo':'Save file','Copiar texto':'Copy text','Se nada acontecer, copie daqui':'If nothing happens, copy from here',
+'Texto do backup':'Backup text','Arquivo de backup':'Backup file','Escolher arquivo':'Choose file','Ou cole o texto aqui':'Or paste the text here',
+'Escolha o arquivo do backup ou cole o texto copiado.':'Choose the backup file or paste the copied text.',
+'Mesclar':'Merge','Substituir tudo':'Replace all','Substituir':'Replace','Substituir tudo?':'Replace everything?',
+'Mesclar adiciona o que falta e mantém o que já existe aqui. Substituir apaga os dados atuais e usa só o backup.':'Merge adds what is missing and keeps what you already have. Replace erases the current data and uses only the backup.',
+'Backup copiado. Cole em Notas ou mande para você.':'Backup copied. Paste it into Notes or send it to yourself.',
+'Backup salvo.':'Backup saved.','Backup enviado.':'Backup shared.','Backup do Treino':'Void backup',
+'Selecione o texto e copie manualmente.':'Select the text and copy it manually.',
+'Não consegui salvar. Use “Copiar texto”.':'Couldn’t save. Use “Copy text”.','Se o arquivo não baixou, use “Copiar texto”.':'If the file didn’t download, use “Copy text”.',
+'Escolha um arquivo ou cole o texto do backup.':'Choose a file or paste the backup text.','Arquivo lido.':'File read.','Não consegui ler o arquivo.':'Couldn’t read the file.',
+'O texto não é um backup válido.':'That text is not a valid backup.','Este arquivo não parece ser um backup do Treino.':'This file doesn’t look like a Void backup.',
+'O backup está vazio ou com dados inválidos.':'The backup is empty or has invalid data.','Nada novo: tudo do backup já estava aqui.':'Nothing new: everything in the backup was already here.',
+'Aviso de descanso':'Rest alert','Notificação quando o descanso termina com o app fechado.':'Notification when rest ends while the app is closed.',
+'Configurar':'Set up','Ligado · ajustar':'On · adjust','Aviso com o app fechado':'Alert when the app is closed',
+'Quando o descanso termina e o app está em segundo plano ou com a tela apagada, o celular mostra uma notificação. Precisa do servidor de aviso (Cloudflare) configurado.':'When rest ends and the app is in the background or the screen is off, your phone shows a notification. Needs the alert server (Cloudflare) to be set up.',
+'Endereço do servidor':'Server address','Ativar':'Turn on','Desligar':'Turn off','Testar e salvar':'Test and save','Estado:':'Status:','ligado':'on','desligado':'off',
+'No iPhone isso só funciona no app instalado pela Tela de Início (iOS 16.4 ou mais novo). Abra o ícone do Treino e tente de novo.':'On iPhone this only works in the app installed from the Home Screen (iOS 16.4 or newer). Open the Void icon and try again.',
+'Este navegador não permite avisos.':'This browser doesn’t allow notifications.',
+'Digite o endereço https do servidor.':'Enter the server’s https address.',
+'Permissão negada. Libere as notificações do Treino nos Ajustes do iPhone.':'Permission denied. Allow Void notifications in your iPhone settings.',
+'Não consegui ativar. Confira o endereço do servidor.':'Couldn’t turn it on. Check the server address.',
+'Ligado. Bloqueie a tela: um aviso de teste chega em 8 segundos.':'Turned on. Lock the screen: a test alert arrives in 8 seconds.',
+'Aviso com o app fechado: desligado.':'Alert when the app is closed: off.',
+'Idioma':'Language','séries':'sets','série':'set','Escolha o idioma do app.':'Choose the app language.',
+'Ajustes':'Settings'
+};
+const pl=(n,w)=>n+' '+w+(String(n)==='1'?'':'s');
+const RX_EN=[
+[/^(\d+) séries? concluídas?\.$/,(m,n)=>`${n} ${n==='1'?'set':'sets'} completed.`],
+[/^Mostrando 100 de (\d+)\. Refine a busca\.$/,(m,n)=>`Showing 100 of ${n}. Narrow your search.`],
+[/^Usar “(.*)”$/,(m,t)=>`Use “${t}”`],
+[/^Usar (.+) kg$/,(m,t)=>`Use ${t} kg`],
+[/^Última vez: (.*)$/,(m,d)=>`Last time: ${d}`],
+[/^último: (.*)$/,(m,v)=>`last: ${v}`],
+[/^(.*), duração (.*), volume (.*) kg(?:, peso (.*) kg)?$/,(m,d,t,v,w)=>`${d}, duration ${t}, volume ${v} kg${w?`, weight ${w} kg`:''}`],
+[/^Descanso terminou há (.*)$/,(m,t)=>`Rest ended ${t} ago`],
+[/^([Dd])escanso (\d+:\d\d)$/,(m,c,t)=>`${c==='D'?'Rest':'rest'} ${t}`],
+[/^Superset · (\d+:\d\d) entre os dois$/,(m,t)=>`Superset · ${t} between the two`],
+[/^Aquecimento: (.*)$/,(m,r)=>`Warm-up: ${r}`],
+[/^Carga \(kg\) · série (\d+)$/,(m,n)=>`Weight (kg) · set ${n}`],
+[/^Repetições · série (\d+)$/,(m,n)=>`Reps · set ${n}`],
+[/^Carga da série de aquecimento (\d+)$/,(m,n)=>`Weight for warm-up set ${n}`],
+[/^Carga da série (\d+)$/,(m,n)=>`Weight for set ${n}`],
+[/^Repetições da série de aquecimento (\d+)$/,(m,n)=>`Reps for warm-up set ${n}`],
+[/^Repetições da série (\d+)$/,(m,n)=>`Reps for set ${n}`],
+[/^Repetições do aquecimento (\d+)$/,(m,n)=>`Reps for warm-up ${n}`],
+[/^Percentual da carga no aquecimento (\d+)$/,(m,n)=>`Percent of weight for warm-up ${n}`],
+[/^Remover aquecimento (\d+)$/,(m,n)=>`Remove warm-up ${n}`],
+[/^Remover série (\d+)$/,(m,n)=>`Remove set ${n}`],
+[/^Concluir série (\d+)$/,(m,n)=>`Complete set ${n}`],
+[/^Desfazer série (\d+)$/,(m,n)=>`Undo set ${n}`],
+[/^Cor da etiqueta da série (\d+)$/,(m,n)=>`Label color for set ${n}`],
+[/^Cor (\d+)$/,(m,n)=>`Color ${n}`],
+[/^Etiqueta da série (\d+), por exemplo AMRAP$/,(m,n)=>`Label for set ${n}, for example AMRAP`],
+[/^Excluir (.+)$/,(m,x)=>`Delete ${x}`],
+[/^Renomear (.+)$/,(m,x)=>`Rename ${x}`],
+[/^Exercício (\d+): (.*) e (.*)$/,(m,n,a,b)=>`Exercise ${n}: ${a} and ${b}`],
+[/^Exercício (\d+): (.*)$/,(m,n,a)=>`Exercise ${n}: ${a}`],
+[/^Superset: (.*) e (.*)$/,(m,a,b)=>`Superset: ${a} and ${b}`],
+[/^Usar o treino anterior: (.*) repetições com (.*) quilos$/,(m,r,l)=>`Use previous workout: ${r} reps at ${l} kg`],
+[/^Gráfico do peso corporal: de (.*) a (.*) quilos em (\d+) registros?$/,(m,a,b,n)=>`Body weight chart: from ${a} to ${b} kg over ${n} ${n==='1'?'entry':'entries'}`],
+[/^(\d+) (?:treino|treinos) registrados$/,(m,n)=>`${n} ${n==='1'?'workout':'workouts'} logged`],
+[/^(\d+) (?:treino|treinos) e (\d+) (?:sessão|sessões)\. Guarde o arquivo no iCloud, em Arquivos ou mande para você mesmo\.$/,(m,a,b)=>`${pl(a,'routine')} and ${pl(b,'session')}. Save the file in iCloud or Files, or send it to yourself.`],
+[/^Seus (\d+) treinos e (\d+) sessões atuais serão apagados e trocados por (\d+) treinos e (\d+) sessões do backup\.$/,(m,a,b,c,d)=>`Your ${pl(a,'routine')} and ${pl(b,'session')} will be erased and replaced by ${pl(c,'routine')} and ${pl(d,'session')} from the backup.`],
+[/^Adicionados: (\d+) treinos, (\d+) sessões\.$/,(m,a,b)=>`Added: ${pl(a,'routine')}, ${pl(b,'session')}.`],
+[/^Backup restaurado: (\d+) treinos, (\d+) sessões\.$/,(m,a,b)=>`Backup restored: ${pl(a,'routine')}, ${pl(b,'session')}.`],
+[/^Os dias e exercícios de "(.*)" serão excluídos\. Seu histórico continua salvo\.$/,(m,n)=>`The days and exercises of "${n}" will be deleted. Your history is kept.`],
+[/^(\d+)–(\d+) reps$/,(m,a,b)=>`${a}–${b} reps`],
+[/^A (.*) · B (.*) reps$/,(m,a,b)=>`A ${a} · B ${b} reps`],
+[/^maior carga \((\d+) reps\)$/,(m,r)=>`top weight (${r} reps)`],
+[/^melhor série \(carga × reps\)$/,()=>'best set (weight × reps)'],
+[/^(\d+) registros?$/,(m,n)=>`${n} ${n==='1'?'entry':'entries'}`]
+];
+
+function userStrs(){
+  const u=new Set();
+  (S.treinos||[]).forEach(t=>{u.add(t.name);(t.days||[]).forEach(d=>{u.add(d.name);(d.exs||[]).forEach(x=>{u.add(x.name);(x.sets||[]).forEach(z=>{if(z.tag)u.add(z.tag)})})})});
+  const A=S.active;if(A){u.add(A.tName);u.add(A.dName);(A.exs||[]).forEach(x=>{u.add(x.name);(x.sets||[]).forEach(z=>{if(z.tag)u.add(z.tag)})})}
+  (S.sessions||[]).forEach(se=>{u.add(se.tName);u.add(se.dName);(se.exs||[]).forEach(e=>u.add(e.name))});
+  return u;
+}
+function trStr(k,U){
+  if(!k)return k;
+  if(U&&U.has(k)){const it=LIBM.get(norm(k));return it&&it.n?it.n:k}
+  if(LANG!=='en')return k;
+  const v=UI_EN[k];if(v!==undefined)return v;
+  for(let i=0;i<RX_EN.length;i++){const m=RX_EN[i][0].exec(k);if(m)return RX_EN[i][1].apply(null,m)}
+  return k;
+}
+function trNode(n,U){
+  if(n.nodeType===3){
+    const v=n.nodeValue;if(!v||!/[A-Za-zÀ-ú]/.test(v))return;
+    const k=v.trim(),r=trStr(k,U);if(r!==k)n.nodeValue=v.replace(k,r);
+  }else if(n.nodeType===1){
+    const tg=n.tagName;if(tg==='SCRIPT'||tg==='STYLE')return;
+    for(const a of TR_ATTRS){if(n.hasAttribute&&n.hasAttribute(a)){const v=n.getAttribute(a),r=trStr(v,U);if(r!==v)n.setAttribute(a,r)}}
+    if(tg==='INPUT'&&n.type==='text'&&n!==document.activeElement&&n.value&&U&&U.has(n.value)){const it=LIBM.get(norm(n.value));if(it&&it.n&&it.n!==n.value)n.value=it.n}
+    if(tg==='TEXTAREA')return;
+    for(let c=n.firstChild;c;c=c.nextSibling)trNode(c,U);
+  }
+}
+const TR_ATTRS=['placeholder','aria-label','title'];
+function trTree(root){trNode(root||document.body,userStrs())}
+(()=>{
+  if(!window.MutationObserver)return;
+  let busy=false;
+  const mo=new MutationObserver(ms=>{
+    if(busy)return;busy=true;
+    try{
+      const U=userStrs();
+      ms.forEach(m=>{
+        if(m.type==='childList')m.addedNodes.forEach(n=>trNode(n,U));
+        else if(m.type==='characterData')trNode(m.target,U);
+        else if(m.type==='attributes')trNode(m.target,U);
+      });
+    }finally{busy=false}
+  });
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TR_ATTRS});
+  trTree(document.body);
+})();
+function setLang(l){
+  l=l==='pt'?'pt':'en';if(l===LANG)return;
+  LANG=l;LS.set('treino_lang',l);document.documentElement.lang=l==='pt'?'pt-BR':'en';
+  libLang();
+  try{caches.open('void-meta').then(c=>c.put('lang',new Response(l)))}catch(e){}
+  render();
+}
+document.documentElement.lang=LANG==='pt'?'pt-BR':'en';
+try{caches.open('void-meta').then(c=>c.put('lang',new Response(LANG)))}catch(e){}
+
 })();
 
+/* ---------- idioma (inglês é o padrão) ---------- */
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
 </script>
 </body>
