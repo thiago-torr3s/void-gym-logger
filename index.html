@@ -2321,7 +2321,16 @@ document.addEventListener('click',e=>{
 });
 
 async function finishWorkout(){
-  const A=S.active,done=A.exs.reduce((a,x)=>a+x.sets.filter(s=>s.done&&!s.w).length,0);
+  const A=S.active;
+  const okv=z=>!isNaN(num(z.load))&&parseInt(z.reps)>0;
+  /* séries marcadas como feitas mas com carga/reps apagadas: não dá para salvar */
+  A.exs.forEach(x=>x.sets.forEach(z=>{if(z.done&&!okv(z))z.done=false}));
+  /* séries com carga e reps preenchidas mas esquecidas sem marcar */
+  const pend=A.exs.reduce((a,x)=>a+x.sets.filter(z=>!z.w&&!z.done&&okv(z)).length,0);
+  if(pend&&await ask('Séries sem marcar','Algumas séries têm carga e repetições, mas não foram marcadas como concluídas. Incluir no treino?','Incluir','Ignorar',false))
+    A.exs.forEach(x=>x.sets.forEach(z=>{if(!z.w&&!z.done&&okv(z))z.done=true}));
+  persistActive();
+  const done=A.exs.reduce((a,x)=>a+x.sets.filter(s=>s.done&&!s.w).length,0);
   if(!done){if(await ask('Nenhuma série concluída','Descartar este treino?','Descartar','Voltar')){clearActive();view='home';render()}return}
   if(!await ask('Finalizar treino?',done+(done>1?' séries concluídas.':' série concluída.'),'Finalizar','Continuar',false))return;
   const ses={id:uid(),ts:A.start,dur:Math.round((Date.now()-A.start)/1000),tid:A.tid,did:A.did,tName:A.tName,dName:A.dName,
@@ -2710,7 +2719,7 @@ const UI_EN={
 'Peso registrado.':'Weight saved.','Peso inválido, não registrado.':'Invalid weight, not saved.',
 'ex.: 78,4':'e.g. 78.4','máx':'max','mín':'min',
 'treinos':'workouts','nos últimos 30 dias':'in the last 30 days','tempo total':'total time',
-'Peso corporal':'Body weight','Informe seu peso ao finalizar um treino para acompanhar a evolução aqui.':'Log your weight when you finish a workout to track the trend here.',
+'Séries sem marcar':'Unchecked sets','Algumas séries têm carga e repetições, mas não foram marcadas como concluídas. Incluir no treino?':'Some sets have weight and reps but aren\'t marked as done. Include them in the workout?','Incluir':'Include','Ignorar':'Skip','Peso corporal':'Body weight','Informe seu peso ao finalizar um treino para acompanhar a evolução aqui.':'Log your weight when you finish a workout to track the trend here.',
 'Os treinos finalizados aparecem aqui.':'Finished workouts appear here.','Excluir sessão':'Delete session','Excluir sessão?':'Delete session?',
 'Esta sessão será removida do histórico.':'This session will be removed from your history.',
 'Seus dados ficam salvos na sua conta.':'Your data is saved to your account.','Seus dados ficam salvos só neste aparelho.':'Your data is saved only on this device.',
