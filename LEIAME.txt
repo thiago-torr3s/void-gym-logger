@@ -1,7 +1,0 @@
-Treino - app para celular (PWA)
-
-1. Crie um repositorio publico no GitHub (ex.: treino).
-2. Envie TODOS estes arquivos para a raiz do repositorio (index.html, sw.js, manifest.webmanifest e os 3 icones).
-3. Em Settings > Pages, escolha Deploy from a branch, branch main, pasta /(root), e salve.
-4. Abra https://SEU-USUARIO.github.io/treino/ no Safari do iPhone.
-5. Compartilhar > Adicionar a Tela de Inicio.
