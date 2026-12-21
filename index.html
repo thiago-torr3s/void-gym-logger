@@ -1811,7 +1811,14 @@ function lastPerf(name){
    Racional: aquecimentos mais pesados (~75–80% da carga) melhoram o desempenho das séries seguintes mais do que
    só cargas leves, e as reps caem conforme a carga sobe para não gerar fadiga (total ≈ 10–20 reps). */
 const WU_RAMPS={1:[[75,4]],2:[[50,6],[80,3]],3:[[50,6],[70,3],[85,2]],4:[[40,8],[60,5],[75,3],[90,1]],5:[[30,10],[50,6],[65,4],[80,2],[90,1]]};
-const wuRamp=n=>{n=Math.max(1,n);if(WU_RAMPS[n])return WU_RAMPS[n].map(z=>z.slice());const b=WU_RAMPS[5].map(z=>z.slice());while(b.length<n)b.push([90,1]);return b};
+/* Reps do aquecimento acompanham a faixa de reps do exercício (R). Até ~8 reps a rampa fica como está.
+   Acima disso as reps sobem (f=R/8), mas com teto por intensidade: o aquecimento pesado fica curto (≈5 reps a 80%),
+   porque estudos mostram que ~80% da carga de trabalho com poucas reps rende mais do que muitas reps leves e não cansa. */
+const wuCap=p=>p>=90?2:p>=85?3:p>=75?6:p>=60?8:12;
+const repsTarget=x=>{const a=num(x.rmin),b=num(x.rmax),v=[a,b].filter(z=>z>0);return v.length?v.reduce((m,z)=>m+z,0)/v.length:8};
+const autoWu=x=>{if(!x.wuEd&&x.wu&&x.wu.length)x.wu=wuRamp(x.wu.length,repsTarget(x)).map(z=>({p:String(z[0]),r:String(z[1])}))};
+const wuRamp=(n,R)=>{n=Math.max(1,n);let r=WU_RAMPS[n]?WU_RAMPS[n].map(z=>z.slice()):null;if(!r){r=WU_RAMPS[5].map(z=>z.slice());while(r.length<n)r.push([90,1])}
+  const f=Math.max(1,(R||8)/8);if(f>1)r=r.map(z=>[z[0],Math.max(z[1],Math.min(wuCap(z[0]),Math.round(z[1]*f)))]);return r};
 const WRESTS=[0,15,30,45,60,90,120];
 const wrOf=x=>x.wrest==null?30:x.wrest;
 const wn=x=>x.sets.filter(z=>z.w).length;
@@ -1819,7 +1826,8 @@ const pvOf=(x,pf,si)=>{if(!pf)return null;const s=x.sets[si];if(!s)return null;i
 const topLoad=pf=>{let m=0;if(pf)pf.sets.forEach(t=>{if(!t.w&&t.load>m)m=t.load});return m};
 function warmSets(x){
   const ref=topLoad(lastPerf(x.name));
-  return (x.wu||[]).map(w=>{
+  const W=(!x.wuEd&&x.wu&&x.wu.length)?wuRamp(x.wu.length,repsTarget(x)).map(z=>({p:z[0],r:z[1]})):(x.wu||[]);
+  return W.map(w=>{
     const p=Math.min(100,Math.max(0,parseInt(w.p)||0)),r=parseInt(w.r)||0;let load='';
     if(ref&&p){const st=ref<30?1:2.5;load=fmt(Math.max(st,Math.round(ref*p/100/st)*st))}
     return {w:true,pct:p,tag:'',c:0,load,reps:r?String(r):'',done:false};
@@ -2346,7 +2354,7 @@ async function finishWorkout(){
 /* ---------- edição ---------- */
 function openEditDay(){
   const t=curT(),d=curD();if(!t||!d)return;
-  ED={tid:t.id,isNewT:false,isNewD:false,day:clone(d),pal:null};view='edit';render();
+  ED={tid:t.id,isNewT:false,isNewD:false,day:clone(d),pal:null};ED.day.exs.forEach(autoWu);view='edit';render();
 }
 function validEdit(){
   const D=ED.day;
@@ -2368,6 +2376,7 @@ function commitEdit(){
     a=a>0?a:'';b=b>0?b:'';
     if(a&&b&&a>b){const z=a;a=b;b=z}
     x.rmin=a;x.rmax=b;
+    if(!x.wuEd&&x.wu&&x.wu.length)x.wu=wuRamp(x.wu.length,repsTarget(x)).map(z=>({p:String(z[0]),r:String(z[1])}));
     x.wu=(x.wu||[]).map(q=>({p:Math.min(100,Math.max(1,parseInt(q.p)||40)),r:Math.max(1,parseInt(q.r)||5)}));
   });
   let t=S.treinos.find(z=>z.id===ED.tid);
@@ -2461,9 +2470,9 @@ const A_={
   addW(el){
     const x=exOf(el);x.wu=x.wu||[];
     if(x.wuEd&&x.wu.length){const l=x.wu[x.wu.length-1],lp=parseInt(l.p)||80;x.wu.push({p:String(lp>=88?90:Math.min(90,Math.round((lp+90)/2/5)*5)),r:lp>=88?'1':'2'})}
-    else x.wu=wuRamp(x.wu.length+1).map(z=>({p:String(z[0]),r:String(z[1])}));
+    else x.wu=wuRamp(x.wu.length+1,repsTarget(x)).map(z=>({p:String(z[0]),r:String(z[1])}));
     render()},
-  rmW(el){const x=exOf(el);x.wu.splice(+el.dataset.i,1);if(!x.wuEd&&x.wu.length)x.wu=wuRamp(x.wu.length).map(z=>({p:String(z[0]),r:String(z[1])}));render()},
+  rmW(el){const x=exOf(el);x.wu.splice(+el.dataset.i,1);if(!x.wuEd&&x.wu.length)x.wu=wuRamp(x.wu.length,repsTarget(x)).map(z=>({p:String(z[0]),r:String(z[1])}));render()},
   addSet(el){const x=exOf(el),l=x.sets[x.sets.length-1];x.sets.push({tag:'',c:l?l.c:0});render()},
   rmSet(el){const x=exOf(el);if(x.sets.length>1){x.sets.splice(+el.dataset.i,1);ED.pal=null;render()}},
   pal(el){const x=exOf(el),i=+el.dataset.i;ED.pal=ED.pal&&ED.pal.xid===x.id&&ED.pal.i===i?null:{xid:x.id,i};render()},
@@ -2491,7 +2500,7 @@ const A_={
   addWA(el){
     const pg=el.closest('.pg'),pi=+pg.dataset.pi,A=S.active,P=pagesOf(A)[pi];
     P.forEach(ei=>{
-      const x=A.exs[ei],pos=wn(x),d=wuRamp(pos+1)[pos];
+      const x=A.exs[ei],pos=wn(x),d=wuRamp(pos+1,repsTarget(x))[pos];
       const ref=topLoad(lastPerf(x.name));let load='';if(ref){const st=ref<30?1:2.5;load=fmt(Math.max(st,Math.round(ref*d[0]/100/st)*st))}
       x.sets.splice(pos,0,{w:true,pct:d[0],tag:'',c:0,load,reps:String(d[1]),done:false});
       if(A.rest&&A.rest.ei===ei&&A.rest.si>=pos)A.rest.si++;
